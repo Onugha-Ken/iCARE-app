@@ -134,10 +134,10 @@ class TaskHandlerMixin:
                 export_dir = str(Path(result[0]).parent)
 
             self.progress_bar.setValue(100)
-            self.log(f"Data export completed in {result['elapsed']:.2f} seconds")
+            self.log(f"Data export completed in {result['elapsed']:.2f} minutes")
             QMessageBox.information(
                 self, 'Workbooks saved successfully',
-                f"Data export completed in {result['elapsed']:.2f} seconds\n\n"
+                f"Data export completed in {result['elapsed']:.2f} minutes\n\n"
                 f'Files exported:\n\n{files_list}\n\nClick OK to open the folder.'
             )
             self.export_run = True

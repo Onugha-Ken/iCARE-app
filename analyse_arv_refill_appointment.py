@@ -35,7 +35,7 @@ def run_analysis_worker(eligible_file, current_file, merged_refills_list, qtr_en
                 thread.progress.emit(val)
 
         try:
-            progress(0)
+            progress(40)
             start_time = time.time()
             arv_eligible = eligible_file.copy()
             
@@ -1511,7 +1511,7 @@ def run_analysis_worker(eligible_file, current_file, merged_refills_list, qtr_en
 
             # return exported_files
             result =  {
-                "elapsed": (time.time() - start_time), # round(time.time() - start_time, 2)
+                "elapsed": (time.time() - start_time)/ 60, # round(time.time() - start_time, 2)
                 "exported_files": exported_files,
                 "export_dir": str(base_export_dir)
             }
