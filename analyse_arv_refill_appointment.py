@@ -424,7 +424,7 @@ def run_analysis_worker(eligible_file, current_file, merged_refills_list, qtr_en
                     frontload = eligible[match_col("Frontload")]
                     same_day = eligible[match_col("Same Day Refill")]
                     defaulter = eligible[match_col("Defaulter")]
-                    late_refills = eligible[match_col("≥7 days after appt")]                    
+                    late_refills = eligible[match_col("≥7 Days After Appt")]                    
 
                     timely = eligible[eligible['IsTimely'] == True]
                     missed = eligible[eligible['IsNotTimely'] == True]
@@ -441,13 +441,13 @@ def run_analysis_worker(eligible_file, current_file, merged_refills_list, qtr_en
                     summary["Front-loaded"] = len(frontload)
                     summary["Same Day Refill"] = len(same_day)
                     summary["Defaulter"] = len(defaulter)
-                    summary["Booked & Refilled ≥7 days after appt"] = len(late_refills)
+                    summary["Booked & Refilled ≥7 Days After Appt"] = len(late_refills)
                     summary["Timely Pick Up"] = len(timely)
                     summary["Missed Appointment"] = len(missed)
                     summary["Total Refills"] = total_refills
-                    summary["Pre-appointment pick-up rate (%)"] = pre_appointment_rate
+                    summary["Pre-Appointment Pick-Up Rate (%)"] = pre_appointment_rate
                     summary["% Timely Pick Up"] = timely_rate
-                    summary["Total refill rate (%)"] = total_refill_rate
+                    summary["Total Refill Rate (%)"] = total_refill_rate
 
                     # --- Handle RefilledLater columns dynamically ---
                     refill_col = 'RefilledLaterWeek' if time_level == 'weekly' else 'RefilledLater'

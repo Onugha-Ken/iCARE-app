@@ -261,7 +261,7 @@ class appointment_refill_app(QWidget, TaskHandlerMixin):
             self.base_export_dir = Path(file_path).parent / "Appointment Cascade Exports"
             # Done
             thread.progress.emit(100)
-            elapsed = (time.time() - start_time) / 60
+            elapsed = (time.time() - start_time)
 
         except Exception as e:
             self.log(f"Import error: {str(e)}")
