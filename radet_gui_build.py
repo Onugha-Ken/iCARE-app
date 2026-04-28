@@ -190,6 +190,7 @@ class RADET_app(QWidget, TaskHandlerMixin):
         self.state_age_sum_df = pd.DataFrame()
         # For Error Log
         self.investigate_iit_df = pd.DataFrame()
+        self.false_tx_ml_outcome_df = pd.DataFrame()
         self.art_start_pickup_df = pd.DataFrame()
         self.vl_result_no_art_start_df = pd.DataFrame()
         self.investigate_refill_df = pd.DataFrame()      
@@ -484,7 +485,10 @@ class RADET_app(QWidget, TaskHandlerMixin):
         # Workbook 2: Error Flags
         with pd.ExcelWriter(path2, engine='xlsxwriter',
                             engine_kwargs={'options': {'nan_inf_to_errors': True}}) as writer:
-            self.investigate_iit_df.to_excel(writer, sheet_name="False IIT Clients", index=False)
+            if not self.false_tx_ml_outcome_df.empty:
+                self.false_tx_ml_outcome_df.to_excel(writer, sheet_name="False TX_ML Outcome", index=False)
+            if not self.investigate_iit_df.empty:
+                self.investigate_iit_df.to_excel(writer, sheet_name="False IIT Clients", index=False)
             if not self.art_start_pickup_df.empty:
                 self.art_start_pickup_df.to_excel(writer, sheet_name="ARTStartDate > PickupDate", index=False)
             if not self.vl_result_no_art_start_df.empty:
@@ -622,7 +626,7 @@ class RADET_app(QWidget, TaskHandlerMixin):
             QMessageBox.StandardButton.No)
         if reply == QMessageBox.StandardButton.Yes:
             attrs = [
-                    'df', 'curr_fy_df', 'vl_awaiting_result_df', 'vl_eligible_not_bled_df', 'ml_iit_df',
+                    'df', 'curr_fy_df', 'vl_awaiting_result_df', 'vl_eligible_not_bled_df', 'ml_iit_df', 'false_tx_ml_outcome_df',
                     'curr_fac_summary_df', 'vlc_fac_summary_df', 'investigate_iit_df', 'art_start_pickup_df', 'investigate_refill_df',
                     'tx_new_df', 'pbfw_df', 'tx_rtt_df', 'state_summary_df', 'vlc_state_summary_df', 'ip_summary_df',
                     'ip_age_sum_df', 'state_age_sum_df','vl_result_no_art_start_df' 

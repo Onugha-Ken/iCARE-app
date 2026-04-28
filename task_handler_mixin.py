@@ -71,10 +71,10 @@ class TaskHandlerMixin:
 
         if mode == "import":
             self.log(f"Imported file: {result['file_path']}")
-            self.log(f"Data import and date formatting took: {result['elapsed_minutes']:.2f} seconds")
+            self.log(f"Data import and date formatting took: {result['elapsed_minutes']:.2f} minutes")
             QMessageBox.information(self, 'Success',
                 f'File imported successfully!\n'
-                f'Data import and date formatting took: {result["elapsed_minutes"]:.2f} seconds')
+                f'Data import and date formatting took: {result["elapsed_minutes"]:.2f} minutes')
         elif mode == "analysis":
             # assign results back to self
             for key, value in result.items():

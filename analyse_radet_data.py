@@ -305,12 +305,6 @@ def process_data_task(params, thread=None):
             value_ml3 = [NMRS_df_3['ExpectedPickupCal28']]
             NMRS_df_3['IIT_Date' ]= np.select(condition_ml3, value_ml3, default='')
 
-            # To obtain IIT dates in the Futre
-            condition_ml3b = [(NMRS_df_3['TX_ML'] == 'Yes') & (NMRS_df_3.CurrentARTStatus_28Days=='In-Active')
-                            & (NMRS_df_3['ExpectedPickupCal28'] > NMRS_df_3['current_qtr_end'])]
-            value_ml3b = [NMRS_df_3['ExpectedPickupCal28']]
-            NMRS_df_3['Future_IIT_Date' ]= np.select(condition_ml3b, value_ml3b, default='')
-
             condition_ml4 = [(NMRS_df_3['TX_ML_Outcome'] == '<3 months on treatment, IIT')
                             | (NMRS_df_3['TX_ML_Outcome'] == '3-5 months on treatment, IIT') 
                             | (NMRS_df_3['TX_ML_Outcome'] == '6 months+ on treatment, IIT')]
@@ -318,9 +312,22 @@ def process_data_task(params, thread=None):
             NMRS_df_3['TX_ML_IIT'] = np.select(condition_ml4, value_ml4, default='')
 
             #change IIT_Date object dtypes to datetime
-            NMRS_df_3["IIT_Date"]= pd.to_datetime(NMRS_df_3["IIT_Date"], dayfirst=True, errors='coerce')        
+            NMRS_df_3["IIT_Date"]= pd.to_datetime(NMRS_df_3["IIT_Date"], dayfirst=True, errors='coerce')
 
-            investigate_IIT=NMRS_df_3[NMRS_df_3.Future_IIT_Date != '']
+            # To obtain IIT dates in the Futre
+            condition_ml3b = [(NMRS_df_3['TX_ML'] == 'Yes') & (NMRS_df_3.CurrentARTStatus_28Days=='In-Active')
+                            & (NMRS_df_3['ExpectedPickupCal28'] > NMRS_df_3['current_qtr_end'])]
+            value_ml3b = [NMRS_df_3['ExpectedPickupCal28']]
+            NMRS_df_3['Future_IIT_Date' ]= np.select(condition_ml3b, value_ml3b, default='')
+
+            investigate_IIT=NMRS_df_3[NMRS_df_3.Future_IIT_Date != '']                    
+
+            NMRS_df_3['FalseTX_MLOutcome'] = np.where(
+                (NMRS_df_3['TX_ML'] == 'Yes') &
+                (NMRS_df_3['CurrentARTStatus_28Days'].str.contains("Stopped|Transferred Out|Dead", na=False)) &
+                (NMRS_df_3['Visit_ART'] > NMRS_df_3['Date_of_Termination']),'Yes','')
+            
+            FalseTX_MLOutcome=NMRS_df_3[NMRS_df_3.FalseTX_MLOutcome != '']
 
             #/* PMTCT */
             condition_pbfw = [(NMRS_df_3['CurrentARTStatus_28Days'] =='Active') & (NMRS_df_3['CurrentAge'] >=10) & (NMRS_df_3['Sex'] == 'Female') 
@@ -407,6 +414,7 @@ def process_data_task(params, thread=None):
             State_AgeGroup_Summary = pd.DataFrame()
             # For Error Log
             investigate_IIT = pd.DataFrame()
+            FalseTX_MLOutcome = pd.DataFrame()
             art_start_pickup = pd.DataFrame()
             investigate_vl_result_no_art_start = pd.DataFrame()
             investigate_refill = pd.DataFrame()
@@ -744,8 +752,9 @@ def process_data_task(params, thread=None):
 
             # results dict to send back
             result = {
-                "logs": [],
+                "logs": logs,
                 "investigate_iit_df": investigate_IIT,
+                "false_tx_ml_outcome_df": FalseTX_MLOutcome,
                 "art_start_pickup_df": art_start_pickup,
                 "vl_result_no_art_start_df": investigate_vl_result_no_art_start,
                 "investigate_refill_df": investigate_refill,
@@ -776,4 +785,3 @@ def process_data_task(params, thread=None):
                 "traceback": traceback.format_exc(),
                 "logs": [f"Processing error: {e}"]
             }            
-
